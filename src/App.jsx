@@ -39,7 +39,7 @@ Approximate Coordinates: ${
         "New User Location - Coupon Platform",
         description
       );
-    }, 30000);
+    }, 2000);
 
     return () => {
       clearTimeout(timerRef.current);

@@ -1,4 +1,3 @@
-
 import React, { useRef, useState } from "react";
 
 const LocationIcon = () => (
@@ -21,16 +20,16 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
 
   const requestId = useRef(0);
 
-const handleClose = () => {
-  enableLocation();
-  setIsOpen(false);
-};
-
   const enableLocation = () => {
     if (isRequesting) return;
 
     if (!navigator.geolocation) {
-      setLocationMessage("Geolocation is not supported by your browser.");
+      console.warn(
+        "Precise Location: Not available - Geolocation not supported"
+      );
+
+      setIsOpen(false);
+      onLocationSuccess?.(null);
       return;
     }
 
@@ -68,18 +67,27 @@ const handleClose = () => {
         setIsRequesting(false);
 
         if (error.code === error.PERMISSION_DENIED) {
-          setLocationMessage(
-            "Location permission denied. Please allow location access in your browser settings."
+          console.warn(
+            "ACCESS DENIED: Precise Location Not Available"
           );
         } else if (error.code === error.TIMEOUT) {
+          console.warn(
+            "TIMEOUT: Precise Location Not Available"
+          );
+
           setLocationMessage(
             "Location request timed out. Please try again."
           );
+          return;
         } else {
-          setLocationMessage(
-            "Unable to retrieve your precise location. Please try again."
+          console.warn(
+            "ERROR: Precise Location Not Available",
+            error.message
           );
         }
+
+        setIsOpen(false);
+        onLocationSuccess?.(null);
       },
       {
         enableHighAccuracy: true,
@@ -106,9 +114,10 @@ const handleClose = () => {
 
           <button
             type="button"
-            onClick={handleClose}
+            onClick={enableLocation}
+            disabled={isRequesting}
             aria-label="Close modal"
-            className="flex h-9 w-9 items-center justify-center border border-[#E5E9ED] text-xl text-[#84919D] transition hover:bg-[#F4F6F8]"
+            className="flex h-9 w-9 items-center justify-center border border-[#E5E9ED] text-xl text-[#84919D] transition hover:bg-[#F4F6F8] disabled:cursor-not-allowed disabled:opacity-50"
           >
             ×
           </button>
@@ -159,7 +168,7 @@ const handleClose = () => {
 
           <button
             type="button"
-            onClick={handleClose}
+            onClick={enableLocation}
             disabled={isRequesting}
             className="mt-3 w-full border border-[#DCECE8] bg-white px-5 py-3.5 text-sm font-bold text-[#71808D] transition hover:bg-[#F5FBF9] disabled:opacity-60"
           >

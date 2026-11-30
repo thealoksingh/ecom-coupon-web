@@ -21,14 +21,14 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
 
   const requestId = useRef(0);
 
-  const handleClose = () => {
-    requestId.current += 1;
-    setIsOpen(false);
-    setIsRequesting(false);
-    enableLocation();
-  };
+const handleClose = () => {
+  enableLocation();
+  setIsOpen(false);
+};
 
   const enableLocation = () => {
+    if (isRequesting) return;
+
     if (!navigator.geolocation) {
       setLocationMessage("Geolocation is not supported by your browser.");
       return;
@@ -52,12 +52,15 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
           accuracyInMeters: position.coords.accuracy,
           timestamp: new Date(position.timestamp).toISOString(),
           mapUrl: `https://www.google.com/maps?q=${latitude},${longitude}`,
+          locationType: "PRECISE",
         };
 
-        onLocationSuccess?.(locationData);
+        console.log("Precise Location:", locationData);
 
         setIsRequesting(false);
         setIsOpen(false);
+
+        onLocationSuccess?.(locationData);
       },
       (error) => {
         if (currentRequest !== requestId.current) return;
@@ -74,7 +77,7 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
           );
         } else {
           setLocationMessage(
-            "Unable to retrieve your location. Please try again."
+            "Unable to retrieve your precise location. Please try again."
           );
         }
       },
@@ -91,8 +94,6 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#101827]/65 p-4 backdrop-blur-sm">
       <div className="my-auto w-full max-w-md border border-[#E5E9ED] bg-white shadow-2xl">
-
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E8ECEF] px-5 py-4">
           <div>
             <h3 className="font-bold text-[#172B3A]">
@@ -113,7 +114,6 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
           </button>
         </div>
 
-        {/* Content */}
         <div className="px-6 py-8 text-center">
           <div className="mx-auto flex h-20 w-20 items-center justify-center bg-[#EAF6F5] text-[#087E83]">
             <LocationIcon />
@@ -124,7 +124,7 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
           </h4>
 
           <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#71808D]">
-            Enable location to help us understand your area
+            Enable precise location to help us understand your area
             and provide better recommendations and relevant offers.
           </p>
 
@@ -134,9 +134,8 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
             </p>
 
             <p className="mt-2 text-xs leading-5 text-[#71808D]">
-              Your location helps us understand your area and
-              provide more relevant recommendations. Your
-              coordinates will be used to identify your location.
+              Your GPS coordinates help us identify your current
+              location more accurately.
             </p>
           </div>
 
@@ -155,15 +154,14 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
             disabled={isRequesting}
             className="mt-6 w-full bg-[#087E83] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#06666A] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isRequesting
-              ? "Requesting Location..."
-              : "Enable Location"}
+            {isRequesting ? "Getting Location..." : "Enable Location"}
           </button>
 
           <button
             type="button"
             onClick={handleClose}
-            className="mt-3 w-full border border-[#DCECE8] bg-white px-5 py-3.5 text-sm font-bold text-[#71808D] transition hover:bg-[#F5FBF9]"
+            disabled={isRequesting}
+            className="mt-3 w-full border border-[#DCECE8] bg-white px-5 py-3.5 text-sm font-bold text-[#71808D] transition hover:bg-[#F5FBF9] disabled:opacity-60"
           >
             Cancel
           </button>

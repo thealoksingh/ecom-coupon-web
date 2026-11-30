@@ -163,7 +163,7 @@ const LocationPermissionModal = ({ onLocationSuccess }) => {
             disabled={isRequesting}
             className="mt-6 w-full bg-[#087E83] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#06666A] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isRequesting ? "Getting Location..." : "Enable Location"}
+            {isRequesting ? "Closing..." : "Enable Location"}
           </button>
 
           <button
